@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hub de kevinabdshort</title>
+<title>Hub de djseblive</title>
 <style>
 :root{--nuit:#14233b;--quai:#1f3557;--craie:#f2f6fa;--balise:#ffc93c;--eau:#58c4c6}
 *{box-sizing:border-box;margin:0}
@@ -36,7 +36,7 @@ li b{color:var(--balise)}
 </head>
 <body>
 <header>
-  <h1 id="titre">Le Hub de kevinabdshort</h1>
+  <h1 id="titre">Le Hub de djseblive</h1>
   <div>Heure SL <span id="heure">--:--</span></div>
 </header>
 <section id="live"><div id="choix"><button id="yt">Live YouTube</button><button id="tw">Live Twitch</button></div><div id="direct"><div id="ecran"></div><div id="tchat"></div></div></section>
@@ -94,12 +94,12 @@ function horloge(){
 setInterval(horloge, 1000); horloge();
 
 var region = /[?&]region=([^&]*)/.exec(location.search);
-if(region) $("titre").textContent = "kevinabdshort à " + decodeURIComponent(region[1]);
+if(region) $("titre").textContent = "djseblive à " + decodeURIComponent(region[1]);
 afficher();
 
 // Tes chaînes
-var TWITCH = "kevinabdshort";   // pseudo Twitch, sans @
-var HANDLE = "@kevinabdshort";  // pseudo YouTube
+var TWITCH = "djseblive";   // pseudo Twitch, sans @
+var HANDLE = "@djseblive";  // pseudo YouTube
 // ID de la vidéo en direct, envoyé par le script Second Life (?v=...)
 var VIDEO = (/[?&]v=([\w-]{11})/.exec(location.search) || [])[1] || "";
 
