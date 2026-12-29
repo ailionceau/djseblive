@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hub de kevinabdshort</title>
+<style>
+:root{--nuit:#14233b;--quai:#1f3557;--craie:#f2f6fa;--balise:#ffc93c;--eau:#58c4c6}
+*{box-sizing:border-box;margin:0}
+body{background:var(--nuit);color:var(--craie);font:18px/1.5 Verdana,sans-serif;padding:24px}
+header{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;border-bottom:6px solid var(--balise);padding-bottom:14px}
+h1{font:700 44px/1.1 "Trebuchet MS",sans-serif}
+#heure{font-size:28px;color:var(--balise);font-variant-numeric:tabular-nums}
+nav{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}
+button,input{font:inherit;padding:10px 18px;border:2px solid var(--eau);border-radius:6px;background:none;color:inherit}
+button{cursor:pointer}
+button:hover,button[aria-pressed=true]{background:var(--eau);color:var(--nuit)}
+input{width:100%;margin-bottom:12px}
+li{list-style:none;display:grid;grid-template-columns:minmax(0,14em) 1fr;gap:12px;padding:14px;background:var(--quai);margin-bottom:6px}
+ul{padding:0}
+li b{color:var(--balise)}
+@media(max-width:600px){li{grid-template-columns:1fr}}
+#dj{position:fixed;inset:0;background:#000}
+#dj iframe{width:100%;height:100%;border:0}
+#dj button{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:var(--nuit)}
+[hidden]{display:none}
+#live{margin:16px auto;max-width:860px}
+#ecran{aspect-ratio:16/9;background:#000;display:grid;place-items:center;text-align:center}
+#ecran iframe{width:100%;height:100%;border:0}
+#choix{display:flex;gap:8px;margin-bottom:8px}
+#direct{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+#tchat iframe{width:100%;height:100%;min-height:300px;border:0}
+#live{max-width:1200px}
+@media(max-width:700px){#direct{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titre">Le Hub de kevinabdshort</h1>
+  <div>Heure SL <span id="heure">--:--</span></div>
+</header>
+<section id="live"><div id="choix"><button id="yt">Live YouTube</button><button id="tw">Live Twitch</button></div><div id="direct"><div id="ecran"></div><div id="tchat"></div></div></section>
+<button id="ouvrirDj">Soirée DJ</button>
+<div id="dj" hidden><button id="retour">Retour au hub</button></div>
+<nav id="onglets"></nav>
+<input id="recherche" type="search" placeholder="Chercher dans cet onglet" aria-label="Chercher">
+<ul id="liste"></ul>
+<script>
+// Modifie ce bloc avec ton contenu
+var contenu = {
+  "Destinations": [
+    ["Plage", "Détente et baignade"],
+    ["Club", "Soirées et DJ en direct"],
+    ["Boutiques", "Créateurs de la région"]
+  ],
+  "Événements": [
+    ["Vendredi 13:00 SLT", "Soirée dansante au club"],
+    ["Dimanche 11:00 SLT", "Visite guidée pour les nouveaux"]
+  ],
+  "Règles": [
+    ["Respect", "Pas de harcèlement"],
+    ["Scripts", "Retirez les HUD trop lourds"]
+  ]
+};
+var actif = Object.keys(contenu)[0];
+var $ = function(id){ return document.getElementById(id); };
+
+function afficher(){
+  var q = $("recherche").value.toLowerCase();
+  $("liste").innerHTML = "";
+  contenu[actif].filter(function(e){ return e.join(" ").toLowerCase().indexOf(q) > -1; })
+    .forEach(function(e){
+      var li = document.createElement("li"), b = document.createElement("b"), s = document.createElement("span");
+      b.textContent = e[0]; s.textContent = e[1];
+      li.appendChild(b); li.appendChild(s); $("liste").appendChild(li);
+    });
+  if(!$("liste").children.length) $("liste").textContent = "Aucun résultat. Essaie un autre mot.";
+  Array.prototype.forEach.call($("onglets").children, function(btn){
+    btn.setAttribute("aria-pressed", btn.textContent === actif);
+  });
+}
+Object.keys(contenu).forEach(function(nom){
+  var b = document.createElement("button");
+  b.textContent = nom;
+  b.onclick = function(){ actif = nom; $("recherche").value = ""; afficher(); };
+  $("onglets").appendChild(b);
+});
+$("recherche").oninput = afficher;
+
+function horloge(){
+  $("heure").textContent = new Date().toLocaleTimeString("fr-FR",
+    {timeZone:"America/Los_Angeles", hour:"2-digit", minute:"2-digit", second:"2-digit"});
+}
+setInterval(horloge, 1000); horloge();
+
+var region = /[?&]region=([^&]*)/.exec(location.search);
+if(region) $("titre").textContent = "kevinabdshort à " + decodeURIComponent(region[1]);
+afficher();
+
+// Tes chaînes
+var TWITCH = "kevinabdshort";   // pseudo Twitch, sans @
+var HANDLE = "@kevinabdshort";  // pseudo YouTube
+// ID de la vidéo en direct, envoyé par le script Second Life (?v=...)
+var VIDEO = (/[?&]v=([\w-]{11})/.exec(location.search) || [])[1] || "";
+
+function arreter(){
+  $("ecran").innerHTML = "";
+  $("tchat").innerHTML = "";
+}
+function cadre(zone, src, titre){
+  var f = document.createElement("iframe");
+  f.title = titre;
+  f.allow = "autoplay; fullscreen";
+  f.referrerPolicy = "strict-origin-when-cross-origin";
+  f.src = src;
+  $(zone).innerHTML = "";
+  $(zone).appendChild(f);
+}
+function direct(site){
+  var ici = location.hostname;
+  arreter();
+  $("yt").setAttribute("aria-pressed", site === "yt");
+  $("tw").setAttribute("aria-pressed", site === "tw");
+  if(site === "tw"){
+    cadre("ecran", "https://player.twitch.tv/?channel=" + TWITCH + "&parent=" + ici, "Live");
+    cadre("tchat", "https://www.twitch.tv/embed/" + TWITCH + "/chat?darkpopout&parent=" + ici, "Tchat");
+    return;
+  }
+  if(!VIDEO){ $("ecran").textContent = "Aucun live YouTube annoncé pour le moment."; return; }
+  cadre("ecran", "https://www.youtube.com/embed/" + VIDEO + "?autoplay=1", "Live");
+  cadre("tchat", "https://www.youtube.com/live_chat?v=" + VIDEO + "&embed_domain=" + ici, "Tchat");
+}
+$("yt").onclick = function(){ direct("yt"); };
+$("tw").onclick = function(){ direct("tw"); };
+direct(VIDEO ? "yt" : "tw");
+
+// Page DJ : chargée au premier clic, avec l'adresse du script (#sl=...)
+$("ouvrirDj").onclick = function(){
+  if(!$("dj").querySelector("iframe")){
+    var f = document.createElement("iframe");
+    f.allow = "autoplay";
+    f.title = "Soirée DJ";
+    f.src = "soiree-dj-secondlife.html" + location.hash;
+    $("dj").appendChild(f);
+  }
+  $("dj").hidden = false;
+  arreter();                    // coupe le son du live
+};
+$("retour").onclick = function(){
+  var vieux = $("dj").querySelector("iframe");
+  if(vieux) vieux.remove();     // coupe le son de la page DJ
+  $("dj").hidden = true;
+  direct(VIDEO ? "yt" : "tw");
+};
+</script>
+</body>
+</html>
